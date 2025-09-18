@@ -1,0 +1,131 @@
+<form [formGroup]="formGroup" (ngSubmit)="save()">
+    <div class="p-dialog">
+        <!--        header-->
+        <div class="p-dialog-header">
+            <span class="text-xl font-bold">
+                @if (documentId) {
+                    Редактирование документа
+                } @else {
+                    Создание документа
+                }
+            </span>
+        </div>
+        <!--        content body-->
+        <div class="p-dialog-content">
+            <div class="flex flex-col gap-4 w-full sm:w-auto">
+                <div class="flex-auto">
+                    <p-floatLabel>
+                        <p-datePicker formControlName="documentDate" id="documentDate"></p-datePicker>
+                        <label for="documentDate">Дата документа</label>
+                    </p-floatLabel>
+                </div>
+                <div class="flex-auto">
+                    <p-floatLabel>
+                        <input fluid id="documentNumber" pInputText formControlName="documentNumber">
+                        <label for="documentNumber">Номер документа</label>
+                    </p-floatLabel>
+                </div>
+                <div class="flex-auto">
+                    <p-autocomplete [forceSelection]="true" formControlName="contractor" [suggestions]="contractors"
+                                    showClear="true"
+                                    (completeMethod)="completeContractors($event)" fluid
+                                    placeholder="Выберите контрагента"
+                                    (onClear)="clearSelectionContractor()" optionLabel="title"
+                    >
+                        <ng-template let-item #item>
+                            {{ item.title }}
+                        </ng-template>
+                    </p-autocomplete>
+                </div>
+                <div class="flex-auto">
+                    <p-autocomplete [forceSelection]="true" formControlName="contract" [suggestions]="contracts"
+                                    showClear="true"
+                                    (completeMethod)="completeContracts($event)" fluid placeholder="Выберите контракт"
+                                    (onClear)="clearSelectionContract()" optionLabel="title"
+                    >
+                        <ng-template let-item #item>
+                            {{ item.title }}
+                        </ng-template>
+                    </p-autocomplete>
+                </div>
+                <div class="flex-auto">
+                    <p-autocomplete [forceSelection]="true" formControlName="warehouse" [suggestions]="warehouses"
+                                    showClear="true"
+                                    (completeMethod)="completeWarehouses($event)" fluid placeholder="Выберите склад"
+                                    (onClear)="clearSelectionWarehouse()" optionLabel="title"
+                    >
+                        <ng-template let-item #item>
+                            {{ item.title }}
+                        </ng-template>
+                    </p-autocomplete>
+                </div>
+
+                <div class="flex-auto" formArrayName="materialItems">
+                    <table class="table">
+                        <thead>
+                        </thead>
+                        <tbody>
+                        <tr *ngFor="let item of materialItems.controls; let i = index" [formGroupName]="i"
+                            style="height:60px">
+                            <td>
+                                <p-floatLabel>
+                                    <input id="materialName{{ i }}" fluid pInputText
+                                           formControlName="materialName">
+                                    <label for="materialName{{ i }}">Введите название ТМЦ</label>
+                                </p-floatLabel>
+                            </td>
+                            <td>
+                                <p-floatLabel>
+                                    <input id="quantity{{ i }}" fluid pInputText
+                                           formControlName="quantity" (input)="calculateSum(i)">
+                                    <label for="quantity{{ i }}">Количество</label>
+                                </p-floatLabel>
+                            </td>
+                            <td>
+                                <p-floatLabel>
+                                    <input id="price{{ i }}" fluid pInputText formControlName="price"
+                                           (input)="calculateSum(i)">
+                                    <label for="price{{ i }}">Цена</label>
+                                </p-floatLabel>
+                            </td>
+                            <td>
+                                <p-floatLabel>
+                                    <input id="amount{{ i }}" fluid pInputText formControlName="amount">
+                                    <label for="amount{{ i }}">Сумма</label>
+                                </p-floatLabel>
+                            </td>
+                            <td>
+                                <p-button type="button" (onClick)="removeItem(i)" severity="danger" icon="pi pi-trash"
+                                          label="Удалить"></p-button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="flex-auto mt-2">
+                        <p-button
+                            type="button"
+                            (onClick)="addItem()"
+                            severity="success"
+                            icon="pi pi-plus"
+                            label="Добавить строку"
+                        ></p-button>
+                        <input
+                            type="file"
+                            id="csvFileInput"
+                            (change)="onFileUpload($event)"
+                            accept=".csv"
+                            hidden
+                        />
+                        <p-button type="button" label="Выбор файла" (onClick)="selectFile()"></p-button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <!--        buttons-->
+        <div class="p-dialog-footer">
+            <p-button label="Сохранить" type="submit" [disabled]="!invalidForm()" severity="success"></p-button>
+            <p-button label="Отмена" type="button" (onClick)="close()" severity="danger"></p-button>
+        </div>
+    </div>
+</form>
